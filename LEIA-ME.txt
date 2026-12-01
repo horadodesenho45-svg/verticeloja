@@ -1,0 +1,19 @@
+MOLDE DE LOJA — PRIMEIRA VERSÃO
+
+Publique a pasta vertice-loja como raiz do projeto na Vercel. O pagamento exige a função serverless e não funciona abrindo o HTML diretamente.
+
+js/produto.js — texto principal, preços em centavos, parcelas, fotos, variantes e referências de vídeo. Mantenha pelo menos uma foto e uma variante. Os vídeos podem usar arquivos locais ou URLs diretas em src.
+js/icones.js — símbolos SVG redesenhados a partir das referências mobile. Cada elemento visual usa o identificador shop-icon-*.
+css/molde.css — tamanhos de texto, ícones, espaçamentos e áreas de toque.
+index.html — seções de avaliações, ofertas, loja e recomendações de exemplo. Substitua o conteúdo dessas seções ao trocar de produto.
+
+PIX PARADISE
+
+Configure PARADISE_API_KEY e RASTROCODE_API_KEY como variáveis de ambiente secretas na Vercel e faça um novo deploy. Obtenha as chaves nos respectivos painéis; nunca as coloque nos arquivos da loja.
+O checkout envia nome, e-mail, CPF, telefone e endereço à Paradise para criar uma cobrança real. O nome e a quantidade do produto são enviados na descrição, e o valor é calculado na função com base em js/produto.js e js/precos.js.
+Os dados do Pix ficam disponíveis na aba durante a sessão. Enquanto a página do Pix estiver aberta, o servidor consulta a Paradise; após a aprovação, envia o pedido à RastroCode e exibe a confirmação na própria página do Pix. Se a aba for fechada antes da confirmação, o envio automático não ocorrerá: confira os pedidos no painel Paradise e registre-os na RastroCode. Não há armazenamento próprio, webhook ou reenvio automático em segundo plano. Se houver erro ao criar a cobrança ou ao registrar o pedido, consulte os painéis antes de tentar novamente.
+O transaction_id da RastroCode é a referência única gerada para a transação. Em caso de desconto que não divida igualmente entre as unidades em centavos, o produto é dividido em linhas com preços unitários próximos, para que a soma corresponda exatamente ao valor pago. O paid_at é o horário em que o servidor observou a aprovação, não necessariamente o horário exato do pagamento.
+O contador da loja dura até 10 minutos, respeitando um vencimento menor informado pela Paradise. Ele não altera o prazo real da cobrança no provedor.
+
+Para testar a lógica sem criar cobranças reais, execute na pasta vertice-loja: node --test test\pix.test.js test\pedido.test.js
+

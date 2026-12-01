@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Avaliações do produto</title><link rel="stylesheet" href="avaliacoes.css"></head>
+<body>
+<svg id="shopIcons" class="sprite" aria-hidden="true" width="0" height="0"><defs></defs></svg>
+<div class="app">
+<header class="top">
+  <button type="button" id="back" class="icon-button" aria-label="Voltar"><svg aria-hidden="true"><use href="#shop-icon-back"/></svg></button>
+  <h1><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg><span>4,7</span> Avaliações (12,8 mil)</h1>
+  <button type="button" id="share" class="icon-button" aria-label="Compartilhar"><svg aria-hidden="true"><use href="#shop-icon-share"/></svg></button>
+  <button type="button" id="cart" class="icon-button" aria-label="Carrinho"><svg aria-hidden="true"><use href="#shop-icon-cart"/></svg></button>
+</header>
+
+<section class="filters" aria-label="Filtros de avaliações">
+  <div id="chips" class="chips">
+    <button type="button" data-filter="media" aria-pressed="false"><svg aria-hidden="true"><use href="#shop-icon-camera"/></svg> Inclui imagens ou vídeos <small>(3,7 mil)</small></button>
+    <button type="button" data-filter="5" aria-pressed="false"><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg> 5 <small>(10,5 mil)</small></button>
+    <button type="button" data-filter="4" aria-pressed="false"><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg> 4 <small>(1,1 mil)</small></button>
+    <button type="button" data-filter="3" aria-pressed="false"><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg> 3 <small>(701)</small></button>
+    <button type="button" data-filter="2" aria-pressed="false"><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg> 2 <small>(187)</small></button>
+    <button type="button" data-filter="1" aria-pressed="false"><svg class="star" aria-hidden="true"><use href="#shop-icon-star"/></svg> 1 <small>(356)</small></button>
+    <button type="button" data-filter="followup" aria-pressed="false">Avaliações de acompanhamento <small>(52)</small></button>
+  </div>
+  <button type="button" class="expand" id="expand" aria-label="Alternar filtros" aria-expanded="true" aria-controls="chips"><svg aria-hidden="true"><use href="#shop-icon-right"/></svg></button>
+</section>
+
+<main>
+  <div class="sort-row"><span>Avaliações autênticas de clientes reais <svg aria-hidden="true"><use href="#shop-icon-info"/></svg></span><button type="button" id="sort" aria-haspopup="dialog">Mais recentes</button></div>
+  <div id="reviews" aria-label="Comentários"></div>
+</main>
+<button type="button" id="scrollTop" class="scroll-top" aria-label="Voltar ao topo" hidden>↑</button>
+<footer class="purchase">
+  <button type="button" class="buy" id="buy"><strong>APROVEITE A OFERTA</strong><small id="offerTimer">15:00</small></button>
+</footer>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><strong id="dialogTitle"></strong><button type="button" id="close" class="icon-button" aria-label="Fechar"><svg aria-hidden="true"><use href="#shop-icon-close"/></svg></button></div><div id="dialogBody"></div></dialog>
+<script src="js/icones.js"></script><script src="js/dados.js"></script><script src="js/avaliacoes.js"></script>
+</body></html>

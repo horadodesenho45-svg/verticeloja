@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primacial | Vitrine demonstrativa</title>
+<link rel="stylesheet" href="css/vitrine.css">
+</head>
+<body>
+<svg id="shopIcons" class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs></defs></svg>
+<div class="storefront">
+  <header class="masthead" id="masthead">
+    <div class="toolbar">
+      <button class="icon-button back" id="back" type="button" aria-label="Voltar ao início"><svg aria-hidden="true"><use href="#shop-icon-back"/></svg></button>
+      <button class="icon-button" id="search" type="button" aria-label="Pesquisar na loja"><svg aria-hidden="true"><use href="#shop-icon-search"/></svg></button>
+      <button class="icon-button" id="share" type="button" aria-label="Compartilhar"><svg aria-hidden="true"><use href="#shop-icon-share"/></svg></button>
+      <button class="icon-button cart-toggle" id="viewCart" type="button" aria-label="Abrir carrinho"><svg aria-hidden="true"><use href="#shop-icon-cart"/></svg><output id="cartCount" hidden></output></button>
+    </div>
+  </header>
+  <section class="store-hero" id="hero" aria-label="Sobre a loja">
+    <div class="brand-title">A marca Nº 1</div>
+    <div class="merchant">
+      <button class="official" type="button" id="official"><strong><svg aria-hidden="true"><use href="#shop-icon-shield"/></svg> Oficial</strong><span>100% autêntico · Devoluções grátis</span><svg aria-hidden="true"><use href="#shop-icon-right"/></svg></button>
+      <div class="profile">
+        <div class="profile-row">
+          <img src="images/logo.jpg" alt="" class="avatar">
+          <div class="store-name"><strong>Primacial</strong><span>1,7 mi vendido(s)</span></div>
+          <div class="profile-actions"><button id="follow" class="pink" type="button" aria-pressed="false">Seguir</button><button type="button" id="message">Mensagem</button></div>
+        </div>
+        <button type="button" id="eventLink" class="event-link"><svg aria-hidden="true"><use href="#shop-icon-bolt"/></svg>Evento LIVE: 7 de dez, 11:00</button>
+        <div class="coupons" aria-label="Cupons da loja">
+          <button type="button" class="coupon shipping" data-coupon="shipping" aria-pressed="true"><span><strong>Cupom de envio <b>x4</b></strong><small>em pedidos acima de R$ 69</small></span><span class="coupon-state">Resgatado</span></button>
+          <button type="button" class="coupon discount" data-coupon="discount" aria-pressed="false"><span><strong>6% OFF</strong><small>nos pedidos acima de R$ 189,90</small></span><span class="coupon-state">Resgatar</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Seções da loja">
+    <button type="button" data-tab="inicio" aria-controls="inicio">Página inicial</button>
+    <button type="button" data-tab="produtos" aria-controls="produtos">Produtos</button>
+    <button type="button" data-tab="categorias" aria-controls="categorias">Categorias</button>
+  </nav>
+
+  <main>
+    <section id="produtos" class="page-panel" aria-label="Produtos da loja">
+      <div class="catalog-bar">
+        <button type="button" data-sort="featured" aria-pressed="true">Recomendado</button>
+        <button type="button" data-sort="sales" aria-pressed="false">Mais vendidos</button>
+        <button type="button" data-sort="latest" aria-pressed="false">Lançamentos</button>
+        <button type="button" class="layout-button" id="layout" aria-label="Alternar exibição em grade" aria-pressed="false"><svg aria-hidden="true"><use href="#shop-icon-grid"/></svg></button>
+      </div>
+      <div id="searchRow" class="search-row" hidden><label for="searchInput">Pesquisar nesta loja</label><input id="searchInput" type="search" placeholder="Ex. body splash"><button type="button" id="clearSearch">Limpar</button></div>
+      <p id="categoryFilter" class="filter-note" hidden></p>
+      <div class="cards" id="catalog"></div>
+      <p id="noResults" class="info-note" hidden>Nenhum produto encontrado.</p>
+    </section>
+
+    <section id="inicio" class="page-panel homepage" aria-label="Página inicial" hidden>
+      <h1>Próximas transmissões ao vivo</h1>
+      <div class="date-stamp">12/07</div>
+      <div class="live-card"><img src="images/logo.jpg" alt=""><strong>Primacial</strong><span>11:00 AM</span><button id="reminder" type="button" aria-pressed="false">Lembrar-me</button></div>
+      <figure class="banner"><img src="images/campanha.jpg" alt="Dois perfumes para você redescobrir: Inspiration e Essenza Pura"></figure>
+      <section aria-label="Ofertas relâmpago">
+        <h2 class="flash-heading">Fl<span>ϟ</span>sh Sale</h2>
+        <div class="cards flash-list" id="flashList"></div>
+        <button type="button" class="see-more" id="moreProducts">Ver mais <svg aria-hidden="true"><use href="#shop-icon-right"/></svg></button>
+      </section>
+      <section aria-label="Categorias na página inicial"><h2>Categorias</h2><div class="category-list" id="homeCategories"></div></section>
+    </section>
+
+    <section id="categorias" class="page-panel categories" aria-label="Categorias" hidden>
+      <h1>Categorias</h1>
+      <div class="category-list" id="categoryList"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-content"><div class="dialog-head"><h2 id="dialogTitle"></h2><button type="button" class="icon-button" id="closeDialog" aria-label="Fechar"><svg aria-hidden="true"><use href="#shop-icon-close"/></svg></button></div><div id="dialogBody"></div></div></dialog>
+<div class="toast" role="status" id="toast" hidden></div>
+<noscript><p>Ative o JavaScript para navegar no catálogo.</p></noscript>
+<script src="js/icones.js"></script><script src="js/catalogo.js"></script><script src="js/vitrine.js"></script>
+</body></html>
+

@@ -1,0 +1,63 @@
+@font-face{font-family:"TikTok Sans";src:url("../fonts/TikTokSans-Variable.woff2") format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#141414;--muted:#626969;--pink:#d81146;--edge:clamp(15px,4vw,22px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3f3;color:var(--ink);font:15px/1.42 "TikTok Sans",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #9b1641;outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprite{position:absolute;width:0;height:0}
+.app{max-width:520px;min-height:100dvh;margin:auto;background:white;position:relative;isolation:isolate;display:flex;flex-direction:column}
+.app:before{content:"";position:absolute;inset:0 0 auto;height:270px;z-index:-1;background:linear-gradient(124deg,#ddfcfc 0%,#fffcfc 54%,#fbd7e8)}
+.app.paid:before{background:linear-gradient(125deg,#e0fcf0,#fff 71%)}
+header{position:relative;min-height:55px;display:grid;place-items:center;font-size:18px;padding-inline:46px;text-align:center}
+.back{position:absolute;left:8px;top:5px;background:none;display:grid;place-items:center;width:44px;height:44px}
+.back svg{width:19px;height:19px;stroke-width:2.8}
+main{padding:12px var(--edge) 10px}
+.status{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.status h1,.amount{margin:0;font-size:clamp(22px,5.9vw,31px);line-height:1.16;font-weight:800;letter-spacing:-.027em}
+.amount{margin-top:3px}
+.status-mark{width:44px;height:44px;display:grid;place-items:center;background:#ff9b05;color:white;border-radius:50%;margin-top:3px;flex:none}
+.status-mark svg{width:24px;height:24px;stroke-width:3}
+.paid .status-mark{background:#198653}
+.expiry{margin:16px 0 21px;color:var(--muted)}
+.expiry p{margin:0 0 5px}
+.timer{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:0 5px;background:#c42e25;color:white;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.timer svg{width:12px;height:12px;border-radius:50%;background:white;color:#c42e25;stroke-width:2}
+.deadline{color:var(--ink);font-weight:580}
+.card{background:white;border:1px solid #f1f1f1;border-radius:11px;box-shadow:0 2px 11px #1a182018;padding:19px 15px 22px}
+.card h2{display:flex;gap:11px;align-items:center;font-size:18px;margin:0 0 24px}
+.pix-logo{display:flex;align-items:center;gap:1px;color:#767676;border:1px solid #e7efef;border-radius:2px;padding:2px;font-size:10px;font-weight:400}
+.pix-logo svg{width:13px;height:13px;color:#19a99b}
+#code{border:0;padding:0;background:white;width:100%;min-width:0;display:block;text-overflow:ellipsis;font-size:clamp(18px,5.25vw,27px);font-weight:690;letter-spacing:-.025em;margin:0 0 27px}
+.copy,.secondary,footer button{min-height:43px;width:100%;border-radius:7px}
+.copy{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--pink);color:white;font-weight:600;font-size:17px}
+.copy:disabled{opacity:.5;cursor:default}
+.app-note,.demo-note{font-size:12px;margin:20px 0;color:#474747}
+.instructions{margin:39px 0 0}
+.instructions h2,.confirmed h2{font-size:21px;line-height:1.2;margin:0 0 13px}
+.instructions p,.confirmed p{margin:0}
+.demo-note{color:var(--muted);margin:12px 0 0}
+footer{margin-top:auto;padding:12px var(--edge) max(18px,env(safe-area-inset-bottom))}
+footer button,.secondary{background:#f0f0f0;font-weight:600;font-size:17px}
+.toast{position:fixed;z-index:5;top:58px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:12px 14px;max-width:calc(100% - 28px);border-radius:14px;background:#282828;color:white;text-align:center}
+.toast svg{width:15px;height:15px;border-radius:50%;padding:2px;background:white;color:#282828}
+.confirmed{margin:22px 0}
+dialog{width:min(calc(100% - 26px),430px);max-width:none;border:0;border-radius:12px;padding:0;color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dialog-body{padding:17px;position:relative}
+.dialog-body h2{margin:0 36px 12px 0;font-size:20px}
+.close{position:absolute;top:6px;right:7px;width:40px;height:40px;background:none;font-size:24px}
+dl{margin:12px 0}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee}
+dd{margin:0;text-align:right;font-weight:650}
+
+a.secondary{display:flex;align-items:center;justify-content:center;margin-top:8px;color:inherit;text-decoration:none;box-sizing:border-box}
+
+#trackingSteps ol{margin:8px 0;padding-left:20px}#trackingSteps li{margin:4px 0}
+
+.qr-code{display:block;width:min(100%,240px);height:auto;margin:0 auto 20px}
+.back{color:inherit;text-decoration:none;font-size:32px}
+#codeCard label{display:block;font-weight:600;margin-bottom:8px}
+#code{font-size:15px;letter-spacing:normal;margin-bottom:18px}

@@ -1,0 +1,1 @@
+Abra index.html no navegador. Em js/dados.js, edite a amostra e informe videoSrc para habilitar a reprodução de um vídeo original. A contagem total é a que aparece na gravação. Os botões de compra e loja são demonstrativos.

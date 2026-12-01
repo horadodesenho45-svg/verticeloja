@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pagamento Pix</title><link rel="stylesheet" href="css/pix.css"></head>
+<body>
+<svg class="sprite" aria-hidden="true" width="0" height="0"><defs>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M12 5v7l5 3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+</defs></svg>
+<div class="app">
+<header><a class="back" href="../index.html#checkout" aria-label="Voltar à loja">‹</a><strong id="headerTitle">Código do pagamento</strong></header>
+<main>
+<section class="status"><div><h1 id="statusTitle" tabindex="-1">Aguardando o pagamento</h1><p class="amount" id="amount"></p></div><div class="status-mark" aria-hidden="true"><svg><use id="statusIcon" href="#clock"/></svg></div></section>
+<div class="expiry" id="expiry" hidden><p>Prazo da loja <span class="timer"><time id="countdown"></time></span></p><p>Até <time class="deadline" id="deadline"></time></p></div>
+<section class="card" id="codeCard" aria-labelledby="pixTitle" hidden>
+<h2 id="pixTitle">Pix</h2>
+<img id="qrCode" class="qr-code" alt="QR Code Pix para pagamento">
+<label for="code">Pix Copia e Cola</label>
+<input readonly id="code" spellcheck="false">
+<button type="button" id="copyButton" class="copy">Copiar código Pix</button>
+</section>
+<section id="instructions" class="instructions" hidden><h2>Como pagar com Pix</h2><p>Escaneie o QR Code ou copie e cole o código Pix no aplicativo do seu banco.</p><p>Consulte a confirmação do pagamento com a loja.</p></section>
+<section class="card confirmed" id="confirmedCard" hidden><h2>Pagamento confirmado</h2><p>O pagamento do pedido foi confirmado.</p><dl><div><dt>Forma de pagamento</dt><dd>Pix</dd></div><div><dt>Valor</dt><dd id="confirmedAmount"></dd></div></dl></section>
+<section class="card" id="trackingSteps" hidden><h2>Como rastrear o pedido</h2><p>O passo a passo:</p><ol><li>O código de rastreio é enviado para o seu e-mail.</li><li>Verifique a caixa de entrada, o spam e a lixeira.</li><li>A nota fiscal também é enviada por e-mail.</li><li>Em caso de dúvida, entre em contato com a central de ajuda da loja ou TikTok Shop.</li></ol><p><strong>Seu pedido será entregue com todo carinho.</strong></p></section>
+<p id="message" role="status"></p>
+<button type="button" class="secondary" id="checkPayment" hidden>Verificar pagamento</button>
+</main>
+<footer><a class="secondary" id="storeButton" href="../index.html#produto">Voltar à loja</a></footer>
+</div>
+<script src="js/pix.js"></script>
+</body></html>

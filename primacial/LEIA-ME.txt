@@ -1,0 +1,5 @@
+Abra index.html em um navegador. O projeto inclui as imagens recortadas da gravação, a fonte e os ícones vetoriais usados na interface.
+
+A aba Produtos abre primeiro, como no trecho principal da gravação. js/catalogo.js reúne os produtos e preços de referência. As imagens ficam na pasta images.
+
+O carrinho, os cupons, o lembrete e o botão Seguir funcionam como demonstração local. Nenhuma compra, mensagem ou notificação é enviada.
