@@ -43,7 +43,7 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
       assert.ok(body.reference)
       return {ok: true, json: async () => ({
         status: 'success', id: body.reference, amount: 2458, qr_code: 'pix-copia-cola',
-        qr_code_base64: 'data:image/png;base64,aGVsbG8=', expires_at: '2026-12-01 14:30:00'
+        qr_code_base64: 'aGVsbG8=', expires_at: '2026-12-01 14:30:00'
       })}
     }
     const res = response()

@@ -59,15 +59,20 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({error: 'Não foi possível gerar o Pix. Consulte o painel Paradise antes de tentar novamente.'})
     }
     const data = await response.json()
+    const rawQrCodeImage = typeof data.qr_code_base64 === 'string' ? data.qr_code_base64.trim() : ''
+    const qrCodeImage = rawQrCodeImage.startsWith('data:image/png;base64,')
+      ? `data:image/png;base64,${rawQrCodeImage.slice('data:image/png;base64,'.length).replace(/\s/g, '')}`
+      : /^[a-zA-Z0-9+/=\r\n]+$/.test(rawQrCodeImage)
+        ? `data:image/png;base64,${rawQrCodeImage.replace(/\s/g, '')}`
+        : ''
     if (data.status !== 'success' || data.id !== request.reference || data.amount !== amount ||
         typeof data.qr_code !== 'string' || !data.qr_code ||
-        typeof data.qr_code_base64 !== 'string' ||
-        !/^data:image\/png;base64,[a-zA-Z0-9+/=\r\n]+$/.test(data.qr_code_base64)) {
-      console.error('Resposta de criação de Pix inválida.')
+        !qrCodeImage) {
+      console.error('Resposta de criação de Pix inválida. Campos recebidos:', Object.keys(data).sort().join(', '))
       return res.status(502).json({error: 'A resposta do pagamento foi inválida. Consulte o painel Paradise antes de tentar novamente.'})
     }
     return res.status(200).json({
-      reference: request.reference, amount, qrCode: data.qr_code, qrCodeImage: data.qr_code_base64,
+      reference: request.reference, amount, qrCode: data.qr_code, qrCodeImage,
       expiresAt: data.expires_at || null
     })
   } catch (error) {
