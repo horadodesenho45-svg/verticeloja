@@ -38,6 +38,7 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
       assert.equal(body.customer.document, '12345678900')
       assert.equal(body.address.zipcode, '01234567')
       assert.match(body.description, /Cicatribem/)
+      assert.equal(body.productHash, 'prod_799aedac431932fa')
       assert.equal(body.source, 'api_externa')
       assert.ok(body.reference)
       return {ok: true, json: async () => ({

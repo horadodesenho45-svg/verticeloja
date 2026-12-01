@@ -37,6 +37,7 @@ module.exports = async function handler(req, res) {
   const request = {
     amount,
     description: `${product.title} (${quantity} ${quantity === 1 ? 'unidade' : 'unidades'})`,
+    productHash: product.productHash,
     reference: randomUUID(),
     source: 'api_externa',
     customer: {name, email, phone, document},

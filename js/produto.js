@@ -1,6 +1,7 @@
 // Dados de exemplo para reutilizar o molde em outro anúncio.
 const productConfig = {
   "id": "monitor-curvo-exemplo",
+  "productHash": "prod_799aedac431932fa",
   "title": "Cicatribem Clareador Dérmico 60g – Hidratante Uniformizador e Revitalizante Facial e Corporal",
   "shortTitle": "Cicatribem Clareador Dérmico",
   "searchText": "cicatribem",
