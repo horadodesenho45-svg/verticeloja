@@ -45,7 +45,7 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
         status: 'success',
         data: {
           id: body.reference, amount: 2458, qr_code: 'pix-copia-cola',
-          qr_code_base64: 'aGVsbG8=', expires_at: '2026-12-01 14:30:00'
+          expires_at: '2026-12-01 14:30:00'
         }
       })}
     }
@@ -53,7 +53,11 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
     await handler({method: 'POST', body: {quantity: 1, coupon: 'VERTICE24', amount: 1, customer}}, res)
     assert.equal(res.statusCode, 200)
     assert.match(res.body.reference, /^[0-9a-f-]{36}$/)
-    assert.deepEqual({...res.body, reference: undefined}, {reference: undefined, amount: 2458, qrCode: 'pix-copia-cola', qrCodeImage: 'data:image/png;base64,aGVsbG8=', expiresAt: '2026-12-01 14:30:00'})
+    assert.deepEqual({...res.body, reference: undefined}, {
+      reference: undefined, amount: 2458, qrCode: 'pix-copia-cola',
+      qrCodeImage: 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=pix-copia-cola',
+      expiresAt: '2026-12-01 14:30:00'
+    })
     assert.equal(res.headers['Cache-Control'], 'no-store')
   } finally {
     global.fetch = originalFetch
@@ -70,7 +74,7 @@ test('rejeita pedido inválido e resposta incorreta do provedor', async () => {
     let calls = 0
     global.fetch = async () => {
       calls++
-      return {ok: true, json: async () => ({status: 'success', amount: 1, qr_code: 'codigo', qr_code_base64: 'data:image/png;base64,aA=='})}
+      return {ok: true, json: async () => ({status: 'success', amount: 1})}
     }
     const invalid = response()
     await handler({method: 'POST', body: {quantity: 999, coupon: '', customer}}, invalid)

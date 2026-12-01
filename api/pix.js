@@ -61,22 +61,29 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({error: 'Não foi possível gerar o Pix. Consulte o painel Paradise antes de tentar novamente.'})
     }
     const data = await response.json()
-    const transaction = data && data.data && typeof data.data === 'object' ? data.data : data
+    const transaction = Array.isArray(data) ? data[0] : data && data.data && typeof data.data === 'object'
+      ? Array.isArray(data.data) ? data.data[0] : data.data
+      : data || {}
+    if (data && (data.error || data.message) && !transaction.qr_code && !transaction.pix_code && !transaction.pixCode) {
+      console.error('Paradise retornou erro na criação do Pix.')
+      return res.status(502).json({error: String(data.error || data.message)})
+    }
+    const qrCode = transaction.qr_code || transaction.pix_code || transaction.pixCode
     const rawQrCodeImage = typeof transaction.qr_code_base64 === 'string' ? transaction.qr_code_base64.trim() : ''
     const qrCodeImage = rawQrCodeImage.startsWith('data:image/png;base64,')
       ? `data:image/png;base64,${rawQrCodeImage.slice('data:image/png;base64,'.length).replace(/\s/g, '')}`
       : /^[a-zA-Z0-9+/=\r\n]+$/.test(rawQrCodeImage)
         ? `data:image/png;base64,${rawQrCodeImage.replace(/\s/g, '')}`
-        : ''
-    if ((data.status && !['success', 'pending'].includes(data.status)) ||
-        (transaction.amount !== undefined && Number(transaction.amount) !== amount) ||
-        typeof transaction.qr_code !== 'string' || !transaction.qr_code ||
+        : qrCode
+          ? `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrCode)}`
+          : ''
+    if (typeof qrCode !== 'string' || !qrCode ||
         !qrCodeImage) {
       console.error('Resposta de criação de Pix inválida. Campos recebidos:', Object.keys(transaction || {}).sort().join(', '))
       return res.status(502).json({error: 'A resposta do pagamento foi inválida. Consulte o painel Paradise antes de tentar novamente.'})
     }
     return res.status(200).json({
-      reference: request.reference, amount, qrCode: transaction.qr_code, qrCodeImage,
+      reference: request.reference, amount, qrCode, qrCodeImage,
       expiresAt: transaction.expires_at || null
     })
   } catch (error) {

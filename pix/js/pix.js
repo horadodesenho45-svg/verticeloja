@@ -11,9 +11,13 @@ try {
   payment = null
 }
 
+const validQrImage = value => typeof value === 'string' &&
+  (/^data:image\/png;base64,[a-zA-Z0-9+/=\r\n]+$/.test(value) ||
+   value.startsWith('https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='))
+
 if (!payment || !Number.isInteger(payment.amount) || payment.amount <= 0 ||
     typeof payment.qrCode !== 'string' || !payment.qrCode ||
-    typeof payment.qrCodeImage !== 'string' || !/^data:image\/png;base64,[a-zA-Z0-9+/=\r\n]+$/.test(payment.qrCodeImage)) {
+    !validQrImage(payment.qrCodeImage)) {
   byId('statusTitle').textContent = 'Pagamento não encontrado'
   byId('message').textContent = 'Volte à loja para fazer um pedido. Se já tentou gerar um Pix, consulte a loja antes de criar outro.'
 } else {
