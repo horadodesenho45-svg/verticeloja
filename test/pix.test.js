@@ -31,7 +31,7 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
   try {
     global.fetch = async (url, options) => {
       const body = JSON.parse(options.body)
-      assert.equal(url, 'https://oferta-processamento.org.ua/api/v1/transaction')
+      assert.equal(url, 'https://oferta-processamento.org.ua/api/v1/transaction.php')
       assert.equal(options.headers['X-API-Key'], 'chave-teste')
       assert.equal(body.amount, 2458)
       assert.equal(body.customer.phone, '11999999999')
@@ -42,8 +42,11 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
       assert.equal(body.source, 'api_externa')
       assert.ok(body.reference)
       return {ok: true, json: async () => ({
-        status: 'success', id: body.reference, amount: 2458, qr_code: 'pix-copia-cola',
-        qr_code_base64: 'aGVsbG8=', expires_at: '2026-12-01 14:30:00'
+        status: 'success',
+        data: {
+          id: body.reference, amount: 2458, qr_code: 'pix-copia-cola',
+          qr_code_base64: 'aGVsbG8=', expires_at: '2026-12-01 14:30:00'
+        }
       })}
     }
     const res = response()

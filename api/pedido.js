@@ -8,21 +8,24 @@ module.exports = async function handler(req, res) {
   if (typeof reference !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)) {
     return res.status(400).json({error: 'Referência de pagamento inválida.'})
   }
-  if (!process.env.PARADISE_API_KEY || !process.env.RASTROCODE_API_KEY) {
+  const paradiseApiKey = process.env.PARADISE_API_KEY || process.env.PARADISE_SECRET_KEY
+  const baseUrl = process.env.PARADISE_BASE_URL || 'https://oferta-processamento.org.ua'
+  if (!paradiseApiKey || !process.env.RASTROCODE_API_KEY) {
     console.error('Chave da Paradise ou da RastroCode não configurada.')
     return res.status(503).json({error: 'A consulta do pedido não está configurada. Entre em contato com a loja.'})
   }
   let transaction
   try {
-    const url = new URL('https://oferta-processamento.org.ua/api/v1/query')
-    url.searchParams.set('action', 'get_transaction')
-    url.searchParams.set('id', reference)
+    const url = new URL(`${baseUrl}/api/v1/query.php`)
+    url.searchParams.set('action', 'list_transactions')
+    url.searchParams.set('external_id', reference)
     const response = await fetch(url, {
-      headers: {'X-API-Key': process.env.PARADISE_API_KEY},
+      headers: {'X-API-Key': paradiseApiKey},
       signal: AbortSignal.timeout(15000)
     })
     if (!response.ok) throw new Error('Consulta Paradise HTTP ' + response.status)
-    transaction = await response.json()
+    const data = await response.json()
+    transaction = Array.isArray(data) ? data[0] : data && Array.isArray(data.data) ? data.data[0] : data && data.data || data
   } catch (error) {
     console.error('Falha ao consultar pagamento:', error.message)
     return res.status(502).json({error: 'Não foi possível consultar o pagamento. Tente novamente.'})

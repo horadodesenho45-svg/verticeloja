@@ -34,7 +34,9 @@ test('pagamento pendente não envia pedido à RastroCode', async () => withMock(
   global.fetch = async (url, options) => {
     calls++
     assert.equal(options.headers['X-API-Key'], 'paradise-teste')
-    assert.equal(url.searchParams.get('id'), reference)
+    assert.equal(url.pathname, '/api/v1/query.php')
+    assert.equal(url.searchParams.get('action'), 'list_transactions')
+    assert.equal(url.searchParams.get('external_id'), reference)
     return {ok: true, json: async () => ({external_id: reference, status: 'pending'})}
   }
   const res = response()
@@ -46,7 +48,7 @@ test('pagamento aprovado envia pedido e divide os centavos sem alterar total', a
   let calls = 0
   global.fetch = async (url, options) => {
     calls++
-    if (calls === 1) return {ok: true, json: async () => ({external_id: reference, status: 'approved', amount: 14747, customer_data: order})}
+    if (calls === 1) return {ok: true, json: async () => ({data: [{external_id: reference, status: 'approved', amount: 14747, customer_data: order}]})}
     assert.equal(url, 'https://app.rastrocode.site/api/v1/orders')
     assert.equal(options.headers['X-API-Key'], 'rastro-teste')
     assert.equal(options.headers.Authorization, undefined)

@@ -8,7 +8,9 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'POST')
     return res.status(405).json({error: 'Método não permitido.'})
   }
-  if (!process.env.PARADISE_API_KEY) {
+  const apiKey = process.env.PARADISE_API_KEY || process.env.PARADISE_SECRET_KEY
+  const baseUrl = process.env.PARADISE_BASE_URL || 'https://oferta-processamento.org.ua'
+  if (!apiKey) {
     console.error('PARADISE_API_KEY não configurada.')
     return res.status(503).json({error: 'Pagamento Pix não configurado. Entre em contato com a loja.'})
   }
@@ -48,9 +50,9 @@ module.exports = async function handler(req, res) {
     }
   }
   try {
-    const response = await fetch('https://oferta-processamento.org.ua/api/v1/transaction', {
+    const response = await fetch(`${baseUrl}/api/v1/transaction.php`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-API-Key': process.env.PARADISE_API_KEY},
+      headers: {'Content-Type': 'application/json', 'X-API-Key': apiKey},
       body: JSON.stringify(request),
       signal: AbortSignal.timeout(15000)
     })
@@ -59,21 +61,23 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({error: 'Não foi possível gerar o Pix. Consulte o painel Paradise antes de tentar novamente.'})
     }
     const data = await response.json()
-    const rawQrCodeImage = typeof data.qr_code_base64 === 'string' ? data.qr_code_base64.trim() : ''
+    const transaction = data && data.data && typeof data.data === 'object' ? data.data : data
+    const rawQrCodeImage = typeof transaction.qr_code_base64 === 'string' ? transaction.qr_code_base64.trim() : ''
     const qrCodeImage = rawQrCodeImage.startsWith('data:image/png;base64,')
       ? `data:image/png;base64,${rawQrCodeImage.slice('data:image/png;base64,'.length).replace(/\s/g, '')}`
       : /^[a-zA-Z0-9+/=\r\n]+$/.test(rawQrCodeImage)
         ? `data:image/png;base64,${rawQrCodeImage.replace(/\s/g, '')}`
         : ''
-    if (data.status !== 'success' || data.id !== request.reference || data.amount !== amount ||
-        typeof data.qr_code !== 'string' || !data.qr_code ||
+    if ((data.status && !['success', 'pending'].includes(data.status)) ||
+        (transaction.amount !== undefined && Number(transaction.amount) !== amount) ||
+        typeof transaction.qr_code !== 'string' || !transaction.qr_code ||
         !qrCodeImage) {
-      console.error('Resposta de criação de Pix inválida. Campos recebidos:', Object.keys(data).sort().join(', '))
+      console.error('Resposta de criação de Pix inválida. Campos recebidos:', Object.keys(transaction || {}).sort().join(', '))
       return res.status(502).json({error: 'A resposta do pagamento foi inválida. Consulte o painel Paradise antes de tentar novamente.'})
     }
     return res.status(200).json({
-      reference: request.reference, amount, qrCode: data.qr_code, qrCodeImage,
-      expiresAt: data.expires_at || null
+      reference: request.reference, amount, qrCode: transaction.qr_code, qrCodeImage,
+      expiresAt: transaction.expires_at || null
     })
   } catch (error) {
     console.error('Falha ao criar transação Paradise:', error.name)
