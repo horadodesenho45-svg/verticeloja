@@ -1,7 +1,6 @@
 const byId = id => document.getElementById(id)
 const money = cents => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
 const tabs = [...document.querySelectorAll('[data-tab]')]
-const flashProducts = catalog.filter(item => item.progress)
 const cart = new Map()
 let selectedTab = 'produtos'
 let sort = 'featured'
@@ -20,17 +19,17 @@ function tagsFor(item) {
   }).join('')
 }
 
-function card(item, flash = false) {
+function card(item) {
   const friday = item.tags.includes('Black Friday') ? '<span class="tag black">Black Friday</span> ' : ''
-  const sales = item.sales ? (item.sales / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil vendidos online' : ''
+  const sales = item.sales >= 1000 ? (item.sales / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil vendidos online' : item.sales ? item.sales + ' vendidos online' : ''
   const rating = item.score ? '<span class="star">★</span> '+item.score+' · ' : ''
-  const progress = flash && item.progress ? '<div class="progress"><span style="width:'+item.progress+'%">'+item.progress+'% vendido(s)</span></div>' : ''
+  const referencePrice = item.old ? '<s class="reference-price">'+money(item.old)+'</s>' : ''
   return '<article class="product-card"><button type="button" class="product-media" data-detail="'+item.id+'" aria-label="Detalhes de '+item.name+'"><img src="images/'+item.id+'.jpg" alt=""></button>'+
     '<div class="product-info"><button type="button" class="product-title" data-detail="'+item.id+'">'+friday+item.name+'</button><div class="tags">'+tagsFor(item)+'</div>'+
-    (progress || '<div class="rating">'+rating+sales+'</div>')+
-    '<div class="buy-row"><div class="price">'+money(item.price)+'<s class="reference-price">'+money(item.old)+'</s></div>'+
-    '<div class="buy-group"><button type="button" class="put-cart" data-add="'+item.id+'" aria-label="Adicionar '+item.name+' ao carrinho">'+icon('cart-add')+'</button>'+
-    '<button type="button" class="buy" data-buy="'+item.id+'">Comprar</button></div></div></div></article>'
+    '<div class="rating">'+rating+sales+'</div>'+
+    '<div class="buy-row"><div class="price">'+money(item.price)+referencePrice+'</div>'+
+    '<div class="buy-group"><button type="button" class="put-cart" aria-disabled="true" aria-label="Adicionar '+item.name+' ao carrinho">'+icon('cart-add')+'</button>'+
+    '<button type="button" class="buy" aria-disabled="true">Comprar</button></div></div></div></article>'
 }
 
 function loadCatalog() {
@@ -128,17 +127,16 @@ byId('search').addEventListener('click',() => {
 byId('searchInput').addEventListener('input',loadCatalog)
 byId('clearSearch').addEventListener('click',() => { byId('searchInput').value = '';loadCatalog();byId('searchRow').hidden = true })
 byId('follow').addEventListener('click',event => toggleButton(event.currentTarget,'Seguindo','Seguir'))
-byId('reminder').addEventListener('click',event => toggleButton(event.currentTarget,'Lembrete ativado','Lembrar-me'))
-byId('eventLink').addEventListener('click',() => { showTab('inicio');byId('reminder').focus() })
 byId('official').addEventListener('click',() => openDialog('Sobre a loja','<p>Primacial. Vitrine demonstrativa montada a partir da gravação enviada.</p>'))
 byId('closeDialog').addEventListener('click',() => byId('dialog').close())
-byId('moreProducts').addEventListener('click',() => showTab('produtos'))
+byId('homeMore').addEventListener('click',() => showTab('produtos'))
 
 document.addEventListener('click', event => {
-  const trigger = event.target.closest('[data-buy],[data-detail],[data-remove],[data-category],[data-coupon]')
+  const trigger = event.target.closest('[data-buy],[data-detail],[data-remove],[data-category],[data-coupon],[data-add]')
   if (!trigger) return
-  const {buy,detail,remove,category:group,coupon} = trigger.dataset
+  const {buy,detail,remove,category:group,coupon,add} = trigger.dataset
   if (buy || detail) showProduct(catalog.find(item => item.id === (buy || detail)))
+  if (add) { addProduct(add);flashToast('Produto adicionado ao carrinho') }
   if (remove) {
     const count = cart.get(remove)
     if (count === 1) cart.delete(remove)
@@ -158,7 +156,7 @@ const categories = [...new Set(catalog.map(item => item.category))]
 const categoryButtons = categories.map(group => '<button type="button" data-category="'+group+'">'+group+'</button>').join('')
 byId('categoryList').innerHTML = categoryButtons
 byId('homeCategories').innerHTML = categoryButtons
-byId('flashList').innerHTML = flashProducts.map(item => card(item,true)).join('')
+byId('homeFeatured').innerHTML = catalog.slice(0,5).map(item => card(item)).join('')
 showTab('produtos',false)
 loadCatalog()
 window.addEventListener('scroll',() => {

@@ -18,10 +18,11 @@ const customer = {
 }
 
 test('cálculo dos cupons respeita valores mínimos e arredondamento', () => {
-  assert.equal(calcularTotal(2793, 1, 'VERTICE24').total, 2458)
-  assert.equal(calcularTotal(2793, 1, 'VERTICE50').total, 2793)
-  assert.equal(calcularTotal(2793, 2, 'VERTICE50').total, 4860)
-  assert.equal(calcularTotal(2793, 2, 'DUPLA').total, 5530)
+  assert.equal(calcularTotal(2352, 1, 'VERTICE24').total, 2352)
+  assert.equal(calcularTotal(2352, 2, 'VERTICE24').total, 4140)
+  assert.equal(calcularTotal(2352, 1, 'VERTICE50').total, 2352)
+  assert.equal(calcularTotal(2352, 2, 'VERTICE50').total, 4092)
+  assert.equal(calcularTotal(2352, 2, 'DUPLA').total, 4657)
 })
 
 test('criação usa preço do servidor e retorna QR Code sem chave secreta', async () => {
@@ -33,18 +34,18 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
       const body = JSON.parse(options.body)
       assert.equal(url, 'https://oferta-processamento.org.ua/api/v1/transaction.php')
       assert.equal(options.headers['X-API-Key'], 'chave-teste')
-      assert.equal(body.amount, 2458)
+      assert.equal(body.amount, 2352)
       assert.equal(body.customer.phone, '11999999999')
       assert.equal(body.customer.document, '12345678900')
       assert.equal(body.address.zipcode, '01234567')
-      assert.match(body.description, /Cicatribem/)
+      assert.match(body.description, /Shorts Modelador Feminino 818/)
       assert.equal(body.productHash, 'prod_799aedac431932fa')
       assert.equal(body.source, 'api_externa')
       assert.ok(body.reference)
       return {ok: true, json: async () => ({
         status: 'success',
         data: {
-          id: body.reference, amount: 2458, qr_code: 'pix-copia-cola',
+          id: body.reference, amount: 2352, qr_code: 'pix-copia-cola',
           expires_at: '2026-12-01 14:30:00'
         }
       })}
@@ -54,7 +55,7 @@ test('criação usa preço do servidor e retorna QR Code sem chave secreta', asy
     assert.equal(res.statusCode, 200)
     assert.match(res.body.reference, /^[0-9a-f-]{36}$/)
     assert.deepEqual({...res.body, reference: undefined}, {
-      reference: undefined, amount: 2458, qrCode: 'pix-copia-cola',
+      reference: undefined, amount: 2352, qrCode: 'pix-copia-cola',
       qrCodeImage: 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=pix-copia-cola',
       expiresAt: '2026-12-01 14:30:00'
     })

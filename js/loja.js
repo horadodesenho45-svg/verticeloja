@@ -68,33 +68,51 @@ document.querySelectorAll('[data-product]').forEach(node => {
 })
 
 function renderOptions() {
-  const choices = document.querySelector('.qty-options')
+  const colorChoices = byId('colorOptions')
+  const sizeChoices = byId('sizeOptions')
   const thumbnails = document.querySelector('.mini-models')
-  for (const variant of productConfig.variants) {
+  for (const [index, variant] of productConfig.variants.entries()) {
     const image = new Image()
     image.src = variant.image
     image.alt = ''
     thumbnails.append(image)
-  }
-  for (const amount of [1, 2, 3, 4, 6]) {
     const label = document.createElement('label')
     const control = document.createElement('input')
     control.type = 'radio'
-    control.name = 'qtd'
-    control.value = amount
+    control.name = 'cor'
+    control.value = variant.label
+    control.checked = index === 0
+    const preview = new Image()
+    preview.src = variant.image
+    preview.alt = ''
     const text = document.createElement('span')
-    text.textContent = amount + 'x'
-    label.append(control, text)
-    choices.append(label)
+    text.textContent = variant.label
+    label.append(control, preview, text)
+    colorChoices.append(label)
   }
-  const initial = productConfig.variants[0]
-  byId('selectedModel').textContent = initial.detail
-  byId('checkoutModelImage').src = initial.image
-  byId('modelFrequency').value = initial.spec
+  for (const [index, size] of productConfig.sizes.entries()) {
+    const label = document.createElement('label')
+    const control = document.createElement('input')
+    control.type = 'radio'
+    control.name = 'tamanho'
+    control.value = size
+    control.checked = index === 0
+    const text = document.createElement('span')
+    text.textContent = size
+    label.append(control, text)
+    sizeChoices.append(label)
+  }
   const count = productConfig.variants.length
-  byId('variantCount').textContent = count === 1 ? '1 opção disponível' : count + ' opções disponíveis'
+  byId('variantCount').textContent = productConfig.variantSummary || (count === 1 ? '1 opção disponível' : count + ' opções disponíveis')
+}
+let selectedVariant = productConfig.variants[0]
+let selectedSize = productConfig.sizes[0]
+function updateSelectedModel() {
+  byId('selectedModel').textContent = selectedVariant.label + ', ' + selectedSize
+  byId('checkoutModelImage').src = selectedVariant.image
 }
 renderOptions()
+updateSelectedModel()
 const maxQuantity = Math.max(1, Math.floor(35000 / productConfig.priceCents))
 let quantity = 1
 let shippingTimerEnd = null
@@ -189,9 +207,13 @@ document.querySelectorAll('[data-coupon]').forEach(button => button.addEventList
 const modelSheet = byId('modelSheet')
 let sheetQuantity = 1
 function updateSheet() {
-  modelSheet.querySelectorAll('input[name=qtd]').forEach(input => { input.checked = Number(input.value) === sheetQuantity })
+  modelSheet.querySelectorAll('input[name=cor]').forEach(input => { input.checked = input.value === selectedVariant.label })
+  modelSheet.querySelectorAll('input[name=tamanho]').forEach(input => { input.checked = input.value === selectedSize })
   byId('sheetPrice').textContent = money(sheetQuantity * productConfig.priceCents)
   byId('sheetOriginalPrice').textContent = money(sheetQuantity * productConfig.originalPriceCents)
+  byId('sheetQuantity').textContent = sheetQuantity
+  byId('sheetLess').disabled = sheetQuantity <= 1
+  byId('sheetMore').disabled = sheetQuantity >= maxQuantity
 }
 updateSheet()
 document.querySelectorAll('[data-buy]').forEach(button => button.addEventListener('click', () => {
@@ -201,11 +223,21 @@ document.querySelectorAll('[data-buy]').forEach(button => button.addEventListene
 }))
 byId('closeSheet').addEventListener('click', () => modelSheet.close())
 modelSheet.addEventListener('change', event => {
-  if (event.target.name === 'qtd') { sheetQuantity = Number(event.target.value); updateSheet() }
+  if (event.target.name === 'cor') {
+    selectedVariant = productConfig.variants.find(variant => variant.label === event.target.value)
+    updateSelectedModel()
+  }
+  if (event.target.name === 'tamanho') {
+    selectedSize = event.target.value
+    updateSelectedModel()
+  }
 })
+byId('sheetLess').addEventListener('click', () => { sheetQuantity -= 1; updateSheet() })
+byId('sheetMore').addEventListener('click', () => { sheetQuantity += 1; updateSheet() })
 byId('continueOrder').addEventListener('click', () => {
   quantity = sheetQuantity
   modelSheet.close()
+  updateSummary()
   location.hash = 'checkout'
 })
 byId('back').addEventListener('click', () => { location.hash = 'produto' })

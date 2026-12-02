@@ -14,7 +14,7 @@
       <button class="icon-button back" id="back" type="button" aria-label="Voltar ao início"><svg aria-hidden="true"><use href="#shop-icon-back"/></svg></button>
       <button class="icon-button" id="search" type="button" aria-label="Pesquisar na loja"><svg aria-hidden="true"><use href="#shop-icon-search"/></svg></button>
       <button class="icon-button" id="share" type="button" aria-label="Compartilhar"><svg aria-hidden="true"><use href="#shop-icon-share"/></svg></button>
-      <button class="icon-button cart-toggle" id="viewCart" type="button" aria-label="Abrir carrinho"><svg aria-hidden="true"><use href="#shop-icon-cart"/></svg><output id="cartCount" hidden></output></button>
+      <span class="icon-button cart-toggle" aria-hidden="true"><svg aria-hidden="true"><use href="#shop-icon-cart"/></svg><output id="cartCount" hidden></output></span>
     </div>
   </header>
   <section class="store-hero" id="hero" aria-label="Sobre a loja">
@@ -24,7 +24,7 @@
       <div class="profile">
         <div class="profile-row">
           <img src="images/logo.jpg" alt="" class="avatar">
-          <div class="store-name"><strong>Primacial</strong><span>1,7 mi vendido(s)</span></div>
+          <div class="store-name"><strong>Rosa Vida</strong><span>1,7 mi vendido(s)</span></div>
           <div class="profile-actions"><button id="follow" class="pink" type="button" aria-pressed="false">Seguir</button><button type="button" id="message">Mensagem</button></div>
         </div>
         <button type="button" id="eventLink" class="event-link"><svg aria-hidden="true"><use href="#shop-icon-bolt"/></svg>Evento LIVE: 7 de dez, 11:00</button>
@@ -57,14 +57,13 @@
     </section>
 
     <section id="inicio" class="page-panel homepage" aria-label="Página inicial" hidden>
-      <h1>Próximas transmissões ao vivo</h1>
-      <div class="date-stamp">12/07</div>
-      <div class="live-card"><img src="images/logo.jpg" alt=""><strong>Primacial</strong><span>11:00 AM</span><button id="reminder" type="button" aria-pressed="false">Lembrar-me</button></div>
-      <figure class="banner"><img src="images/campanha.jpg" alt="Dois perfumes para você redescobrir: Inspiration e Essenza Pura"></figure>
-      <section aria-label="Ofertas relâmpago">
-        <h2 class="flash-heading">Fl<span>ϟ</span>sh Sale</h2>
-        <div class="cards flash-list" id="flashList"></div>
-        <button type="button" class="see-more" id="moreProducts">Ver mais <svg aria-hidden="true"><use href="#shop-icon-right"/></svg></button>
+      <article class="home-feature">
+        <img src="images/shorts-modelador-818.jpg" alt="Shorts modelador feminino bege e preto">
+        <div class="home-feature-copy"><span>DESTAQUE DA LOJA</span><h1>Shorts Modelador Feminino 818</h1><p>Cintura alta · Bege e preto · P/M e G/GG</p><button type="button" class="buy" aria-disabled="true">Ver produto</button></div>
+      </article>
+      <section aria-label="Mais desta loja">
+        <div class="home-section-heading"><h2>Mais desta loja</h2><button type="button" id="homeMore">Ver todos <svg aria-hidden="true"><use href="#shop-icon-right"/></svg></button></div>
+        <div class="home-product-strip" id="homeFeatured"></div>
       </section>
       <section aria-label="Categorias na página inicial"><h2>Categorias</h2><div class="category-list" id="homeCategories"></div></section>
     </section>

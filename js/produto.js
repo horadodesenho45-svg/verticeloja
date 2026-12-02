@@ -1,55 +1,73 @@
 // Dados de exemplo para reutilizar o molde em outro anúncio.
 const productConfig = {
-  "id": "monitor-curvo-exemplo",
   "productHash": "prod_799aedac431932fa",
-  "title": "Cicatribem Clareador Dérmico 60g – Hidratante Uniformizador e Revitalizante Facial e Corporal",
-  "shortTitle": "Cicatribem Clareador Dérmico",
-  "searchText": "cicatribem",
-  "description": "Cicatribem Clareador Dérmico 60g – Hidratante Uniformizador e Revitalizante Facial e Corporal.",
-  "priceCents": 2793,
-  "originalPriceCents": 11490,
-  "installments": 5,
+  "id": "shorts-modelador-feminino-818",
+  "title": "Shorts Modelador Feminino 818 de Cintura Alta",
+  "shortTitle": "Shorts Modelador Feminino 818",
+  "searchText": "shorts modelador 818",
+  "description": "Shorts modelador feminino de cintura alta, disponível nas cores bege e preto.",
+  "priceCents": 2352,
+  "originalPriceCents": 5800,
+  "installments": 1,
+  "variantSummary": "2 cores · 2 tamanhos",
+  "sizes": ["P/M", "G/GG"],
   "variants": [
     {
-      "label": "Baunilha",
-      "detail": "Baunilha",
-      "spec": "Baunilha",
-      "image": "images/monitor-referencia.jpg"
+      "label": "Bege",
+      "detail": "Bege",
+      "spec": "Bege",
+      "image": "images/galeria-1.jpg"
+    },
+    {
+      "label": "Preto",
+      "detail": "Preto",
+      "spec": "Preto",
+      "image": "images/galeria-5.jpg"
     }
   ]
 }
 
-// Mantenha de 1 a 9 entradas. Exemplo: {src: "images/monitor-01.jpg", alt: "Monitor de frente"}.
+// Mantenha de 1 a 9 entradas. Cada item contém o caminho e o texto alternativo da foto.
 const productPhotos = [
   {
     "src": "images/galeria-1.jpg",
     "counterInImage": true,
-    "alt": "Cicatribem Clareador Dérmico 60g, o clareador mais vendido do TikTok"
+    "alt": "Shorts modelador feminino nas cores bege e preto"
   },
   {
     "src": "images/galeria-2.jpg",
     "counterInImage": true,
-    "alt": "Benefícios: melhora a textura, luminosidade e firmeza da pele"
+    "alt": "Short modelador bege visto de frente e de costas"
   },
   {
     "src": "images/galeria-3.jpg",
     "counterInImage": true,
-    "alt": "Depoimentos de clientes do Clareador Dérmico"
+    "alt": "Tecido elástico do shorts modelador bege"
   },
   {
     "src": "images/galeria-4.jpg",
     "counterInImage": true,
-    "alt": "Como usar o Clareador Dérmico"
+    "alt": "Shorts modelador bege com recorte traseiro"
   },
   {
     "src": "images/galeria-5.jpg",
     "counterInImage": true,
-    "alt": "Comparativo entre Cicatribem e outros produtos"
+    "alt": "Modelo vestindo shorts modelador preto"
   },
   {
     "src": "images/galeria-6.jpg",
     "counterInImage": true,
-    "alt": "Composição do Clareador Dérmico"
+    "alt": "Vista lateral do shorts modelador preto"
+  },
+  {
+    "src": "images/galeria-7.jpg",
+    "counterInImage": true,
+    "alt": "Detalhe da cintura do shorts modelador bege"
+  },
+  {
+    "src": "images/galeria-8.jpg",
+    "counterInImage": true,
+    "alt": "Detalhe franzido na parte traseira do shorts modelador bege"
   }
 ]
 
