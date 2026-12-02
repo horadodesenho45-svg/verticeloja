@@ -386,9 +386,6 @@ document.querySelectorAll('[data-creator]').forEach(button => button.addEventLis
   const key = button.dataset.creator
   openMedia(key === 'produto' ? productVideo : creatorVideos[Number(key)])
 }))
-document.querySelectorAll('[data-preview]').forEach((button, index) => button.addEventListener('click', () => {
-  openMedia({title: 'Foto da avaliação ' + (index + 1), poster: 'images/' + button.dataset.preview + '.jpg', previewOnly: true})
-}))
 byId('closeMedia').addEventListener('click', () => mediaDialog.close())
 mediaDialog.addEventListener('close', () => {
   if (mediaPlayer.hasAttribute('src')) {

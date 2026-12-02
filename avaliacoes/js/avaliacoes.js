@@ -6,16 +6,18 @@ let withMedia = false
 let followup = false
 let order = 'reference'
 let expanded = true
-let gallery = null
 
 byId('shopIcons').querySelector('defs').insertAdjacentHTML('beforeend',
   '<symbol id="shop-icon-like" viewBox="0 0 24 24"><path d="M7.5 21H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3.5zm0-9.7L12 4c.45-.8 1.1-1 1.7-.7 1.3.6 1.5 2.45 1.15 3.65l-.8 3.05h4.85c1.45 0 2.3 1.15 2 2.6l-1.45 6.3a2.7 2.7 0 0 1-2.6 2.1H7.5z"/></symbol>')
 
 function renderReview(review) {
   const stars = icon('star','star').repeat(review.stars)
-  const photos = Array.from({length:review.photos},(_,i) => {
-    const video = i===0 && review.firstVideo
-    return '<button type="button" class="photo" data-photo="'+i+'" data-review="'+review.id+'" aria-label="'+(video?'Abrir prévia do vídeo':'Ampliar foto '+(i+1))+' da avaliação '+review.id+'"><img src="images/'+review.id+'-'+(i+1)+'.jpg" alt="">'+(video?'<span class="media-badge" aria-hidden="true">▶</span>':'')+'</button>'
+  const photos = review.photos.map((photo,i) => {
+    const video = i===0 && review.firstVideo && review.videoSrc
+    const image = '<img src="images/'+encodeURIComponent(photo)+'" alt="Foto '+(i+1)+' da avaliação de '+review.author+'">'
+    return video
+      ? '<button type="button" class="photo" data-video="'+review.id+'" aria-label="Abrir vídeo da avaliação '+review.id+'">'+image+'<span class="media-badge" aria-hidden="true">▶</span></button>'
+      : '<span class="photo">'+image+'</span>'
   }).join('')
   return '<article class="review"><div class="author">'+icon('avatar','avatar')+'<div><p>'+review.author+'</p><div class="review-rating"><span role="img" aria-label="'+review.stars+' estrelas">'+stars+'</span><span class="review-variant">· '+review.variant+'</span></div></div></div>'+
     '<p class="review-text">'+review.text+'</p>'+
@@ -25,7 +27,7 @@ function renderReview(review) {
 }
 
 function render() {
-  const filtered = reviews.filter(review => (!rating || review.stars===rating) && (!withMedia || review.photos) && (!followup || review.followup))
+  const filtered = reviews.filter(review => (!rating || review.stars===rating) && (!withMedia || review.photos.length) && (!followup || review.followup))
   if(order==='helpful') filtered.sort((a,b)=>b.likes-a.likes)
   if(order==='recent') {
     const key = value => {const [day,month]=value.split('/').map(Number);return month*32+day}
@@ -44,22 +46,6 @@ function showDialog(title,markup) {
   byId('dialogTitle').textContent=title
   byId('dialogBody').innerHTML=markup
   if(!byId('dialog').open) byId('dialog').showModal()
-}
-
-function showGallery(review,index) {
-  gallery={review,index}
-  const video=index===0&&review.firstVideo
-  const image='<img src="images/'+review.id+'-'+(index+1)+'.jpg" alt="Foto '+(index+1)+' da avaliação de '+review.author+'">'
-  const media=video&&review.videoSrc?'<video controls playsinline style="width:100%" src="'+review.videoSrc+'"></video>':image
-  showDialog('Fotos e vídeos da avaliação',media+
-    (video&&!review.videoSrc?'<p class="source-note">Prévia visível na gravação. O vídeo original pode ser incluído em js/dados.js.</p>':'')+
-    '<div class="gallery-controls"><button type="button" data-gallery="-1" aria-label="Imagem anterior">‹</button><span>'+(index+1)+' / '+review.photos+'</span><button type="button" data-gallery="1" aria-label="Próxima imagem">›</button></div>')
-}
-
-function moveGallery(delta) {
-  if(!gallery) return
-  const {review,index}=gallery
-  showGallery(review,(index+delta+review.photos)%review.photos)
 }
 
 byId('expand').addEventListener('click',()=>setExpanded(!expanded))
@@ -81,16 +67,11 @@ setInterval(tickOffer,1000)
 byId('buy').addEventListener('click',()=>{location.href='../index.html#comprar'})
 byId('scrollTop').addEventListener('click',toTop)
 byId('close').addEventListener('click',()=>byId('dialog').close())
-byId('dialog').addEventListener('close',()=>{gallery=null;byId('dialogBody').replaceChildren()})
-byId('dialog').addEventListener('keydown',event=>{
-  if(!gallery || !['ArrowLeft','ArrowRight'].includes(event.key)) return
-  event.preventDefault()
-  moveGallery(event.key==='ArrowLeft'?-1:1)
-})
+byId('dialog').addEventListener('close',()=>{byId('dialogBody').replaceChildren()})
 document.addEventListener('click',event=>{
   const button=event.target.closest('button')
   if(!button) return
-  const {filter,photo,review,like,menu,more,order:sort,gallery:delta,action}=button.dataset
+  const {filter,video,like,menu,more,order:sort,action}=button.dataset
   if(filter) {
     if(filter==='media') withMedia=!withMedia
     else if(filter==='followup') followup=!followup
@@ -101,8 +82,11 @@ document.addEventListener('click',event=>{
     })
     render()
   }
-  if(photo!==undefined) showGallery(reviews.find(item=>item.id===Number(review)),Number(photo))
-  if(delta) moveGallery(Number(delta))
+  if(video) {
+    const review = reviews.find(item=>item.id===Number(video))
+    showDialog('Vídeo da avaliação','<video controls playsinline style="width:100%"></video>')
+    byId('dialogBody').querySelector('video').src = review.videoSrc
+  }
   if(like) {
     const id=Number(like)
     if(liked.has(id)) liked.delete(id)
