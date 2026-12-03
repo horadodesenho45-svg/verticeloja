@@ -1,13 +1,15 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const handler = require('../api/pedido')
+const {signOrder} = require('../lib/pedido-token')
 
 const reference = '24f2e7af-f275-45c2-b5d0-04e113fa5c9e'
 const order = {
-  reference, amount: 14747, description: 'Produto Exemplo (6 unidades)',
+  reference, transactionId: 'cms94test', amount: 14747, description: 'Produto Exemplo (6 unidades)',
   customer: {name: 'Cliente Exemplo', email: 'cliente@example.com', phone: '11999999999', document: '12345678900'},
   address: {street: 'Rua Exemplo', number: '1', complement: '', neighborhood: 'Centro', city: 'São Paulo', state: 'SP', zipcode: '01234567'}
 }
+const orderToken = signOrder(order, 'horizon-teste')
 function response() {
   return {
     setHeader() {},
@@ -17,30 +19,28 @@ function response() {
 }
 async function withMock(fn) {
   const originalFetch = global.fetch
-  const paradiseKey = process.env.PARADISE_API_KEY
+  const horizonKey = process.env.HORIZON_API_KEY
   const rastroKey = process.env.RASTROCODE_API_KEY
-  process.env.PARADISE_API_KEY = 'paradise-teste'
+  process.env.HORIZON_API_KEY = 'horizon-teste'
   process.env.RASTROCODE_API_KEY = 'rastro-teste'
   try { await fn() } finally {
     global.fetch = originalFetch
-    if (paradiseKey === undefined) delete process.env.PARADISE_API_KEY
-    else process.env.PARADISE_API_KEY = paradiseKey
+    if (horizonKey === undefined) delete process.env.HORIZON_API_KEY
+    else process.env.HORIZON_API_KEY = horizonKey
     if (rastroKey === undefined) delete process.env.RASTROCODE_API_KEY
     else process.env.RASTROCODE_API_KEY = rastroKey
   }
 }
-test('pagamento pendente não envia pedido à RastroCode', async () => withMock(async () => {
+test('pagamento pendente Horizon não envia pedido à RastroCode', async () => withMock(async () => {
   let calls = 0
   global.fetch = async (url, options) => {
     calls++
-    assert.equal(options.headers['X-API-Key'], 'paradise-teste')
-    assert.equal(url.pathname, '/api/v1/query.php')
-    assert.equal(url.searchParams.get('action'), 'list_transactions')
-    assert.equal(url.searchParams.get('external_id'), reference)
-    return {ok: true, json: async () => ({external_id: reference, status: 'pending'})}
+    assert.equal(options.headers['x-api-key'], 'horizon-teste')
+    assert.equal(url, 'https://app.horizonpags.com/api/v1/transactions/cms94test')
+    return {ok: true, json: async () => ({id: 'cms94test', status: 'PENDING', amountCents: order.amount})}
   }
   const res = response()
-  await handler({method: 'POST', body: {reference}}, res)
+  await handler({method: 'POST', body: {reference, orderToken}}, res)
   assert.equal(calls, 1)
   assert.deepEqual(res.body, {status: 'pending'})
 }))
@@ -48,10 +48,9 @@ test('pagamento aprovado envia pedido e divide os centavos sem alterar total', a
   let calls = 0
   global.fetch = async (url, options) => {
     calls++
-    if (calls === 1) return {ok: true, json: async () => ({data: [{external_id: reference, status: 'approved', amount: 14747, customer_data: order}]})}
+    if (calls === 1) return {ok: true, json: async () => ({id: 'cms94test', status: 'PAID', amountCents: order.amount})}
     assert.equal(url, 'https://app.rastrocode.site/api/v1/orders')
     assert.equal(options.headers['X-API-Key'], 'rastro-teste')
-    assert.equal(options.headers.Authorization, undefined)
     const body = JSON.parse(options.body)
     assert.equal(body.transaction_id, reference)
     assert.ok(Number.isFinite(Date.parse(body.paid_at)))
@@ -66,29 +65,32 @@ test('pagamento aprovado envia pedido e divide os centavos sem alterar total', a
     return {ok: true}
   }
   const res = response()
-  await handler({method: 'POST', body: {reference}}, res)
+  await handler({method: 'POST', body: {reference, orderToken}}, res)
   assert.equal(calls, 2)
   assert.deepEqual(res.body, {status: 'registered'})
 }))
-test('dados inconsistentes ou falha da RastroCode não confirmam registro', async () => withMock(async () => {
+test('token alterado, valor divergente ou falha da RastroCode não confirmam registro', async () => withMock(async () => {
   let calls = 0
   global.fetch = async () => {
     calls++
-    return {ok: true, json: async () => ({external_id: reference, status: 'approved', amount: 1, customer_data: order})}
+    return {ok: true, json: async () => ({id: 'cms94test', status: 'PAID', amountCents: 1})}
   }
   let res = response()
-  await handler({method: 'POST', body: {reference}}, res)
-  assert.equal(calls, 1)
+  await handler({method: 'POST', body: {reference, orderToken: orderToken + 'x'}}, res)
+  assert.equal(res.statusCode, 400)
+  assert.equal(calls, 0)
+  res = response()
+  await handler({method: 'POST', body: {reference, orderToken}}, res)
   assert.equal(res.statusCode, 502)
-  assert.equal(res.body.status, 'approved')
+  assert.equal(calls, 1)
   calls = 0
   global.fetch = async () => {
     calls++
-    if (calls === 1) return {ok: true, json: async () => ({external_id: reference, status: 'approved', amount: order.amount, customer_data: order})}
+    if (calls === 1) return {ok: true, json: async () => ({id: 'cms94test', status: 'PAID', amountCents: order.amount})}
     return {ok: false, status: 500}
   }
   res = response()
-  await handler({method: 'POST', body: {reference}}, res)
+  await handler({method: 'POST', body: {reference, orderToken}}, res)
   assert.equal(res.statusCode, 502)
   assert.equal(res.body.status, 'approved')
 }))

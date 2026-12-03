@@ -87,7 +87,7 @@ if (!payment || !Number.isInteger(payment.amount) || payment.amount <= 0 ||
         const response = await fetch('/api/pedido', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({reference: payment.reference})
+          body: JSON.stringify({reference: payment.reference, orderToken: payment.orderToken})
         })
         const result = await response.json()
         if (!response.ok) {

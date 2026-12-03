@@ -327,6 +327,7 @@ addressForm.addEventListener('submit', event => {
   location.hash = 'checkout'
 })
 form.addEventListener('change', updateSummary)
+let pixAttempt = null
 form.addEventListener('submit', async event => {
   event.preventDefault()
   if (!savedAddress) {
@@ -339,10 +340,13 @@ form.addEventListener('submit', async event => {
   submit.disabled = true
   byId('confirmation').textContent = 'Gerando pagamento Pix...'
   try {
+    const request = {quantity, coupon: byId('coupon').value, customer: savedAddress, utm: window.getUtmTracking()}
+    const requestBody = JSON.stringify(request)
+    if (!pixAttempt || pixAttempt.body !== requestBody) pixAttempt = {body: requestBody, id: crypto.randomUUID()}
     const response = await fetch('/api/pix', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({quantity, coupon: byId('coupon').value, customer: savedAddress})
+      body: JSON.stringify({...request, requestId: pixAttempt.id})
     })
     const result = await response.json()
     if (!response.ok) throw new Error(result.error || 'Não foi possível gerar o Pix.')
@@ -351,7 +355,7 @@ form.addEventListener('submit', async event => {
     sessionStorage.setItem('pixPayment', JSON.stringify(result))
     location.href = 'pix/index.html'
   } catch (error) {
-    byId('confirmation').textContent = (error.message || 'Não foi possível gerar o Pix.') + ' Consulte o painel Paradise antes de tentar novamente.'
+    byId('confirmation').textContent = (error.message || 'Não foi possível gerar o Pix.') + ' Consulte o painel Horizon antes de tentar novamente.'
     submit.disabled = false
   }
 })
